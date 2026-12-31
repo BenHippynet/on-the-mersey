@@ -1,0 +1,30 @@
+services:
+  mersey:
+    build: .
+    container_name: mersey
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - mersey-data:/data
+    networks:
+      - traefik-proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-proxy"
+      - "traefik.http.middlewares.mersey-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.mersey-redirect.redirectscheme.permanent=true"
+      - "traefik.http.routers.mersey-http.entrypoints=web"
+      - "traefik.http.routers.mersey-http.rule=Host(`mersey.djbenjones.co.uk`)"
+      - "traefik.http.routers.mersey-http.middlewares=mersey-redirect"
+      - "traefik.http.routers.mersey.entrypoints=websecure"
+      - "traefik.http.routers.mersey.rule=Host(`mersey.djbenjones.co.uk`)"
+      - "traefik.http.routers.mersey.service=mersey"
+      - "traefik.http.routers.mersey.tls.certresolver=letsencrypt"
+      - "traefik.http.services.mersey.loadbalancer.server.port=3000"
+
+volumes:
+  mersey-data:
+
+networks:
+  traefik-proxy:
+    external: true

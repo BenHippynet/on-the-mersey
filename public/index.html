@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On the Mersey</title>
+<meta name="description" content="Live map of the River Mersey: ships, trains, buses, planes, weather, wind, rain radar and the Liverpool tide.">
+<meta name="theme-color" content="#0f2a3d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="map" aria-label="Map of the River Mersey"></div>
+
+  <aside id="panel" aria-label="Conditions and vessels">
+    <button id="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-body">
+      <span class="grip" aria-hidden="true"></span>
+      <span class="sr">Toggle panel</span>
+    </button>
+    <header class="brand">
+      <div>
+        <h1>On the Mersey</h1>
+        <p class="sub">Liverpool Bar to Runcorn Gap · 53°24′N 003°00′W</p>
+      </div>
+      <div id="live" class="live" data-state="connecting" title="AIS feed status">
+        <span class="dot" aria-hidden="true"></span><span id="live-text">Connecting</span>
+      </div>
+    </header>
+
+    <div id="panel-body">
+      <section class="block" aria-labelledby="h-weather">
+        <h2 id="h-weather">Weather <span class="meta" id="wx-time"></span></h2>
+        <div class="wx-now">
+          <div class="wx-temp"><span id="wx-temp">–</span><span class="unit">°C</span></div>
+          <div class="wx-desc">
+            <div id="wx-cond">Loading…</div>
+            <div class="muted" id="wx-feels"></div>
+          </div>
+        </div>
+        <dl class="grid">
+          <div><dt>Wind</dt><dd id="wx-wind">–</dd></div>
+          <div><dt>Gusts</dt><dd id="wx-gust">–</dd></div>
+          <div><dt>Beaufort</dt><dd id="wx-bft">–</dd></div>
+          <div><dt>Pressure</dt><dd id="wx-pres">–</dd></div>
+          <div><dt>Visibility</dt><dd id="wx-vis">–</dd></div>
+          <div><dt>Humidity</dt><dd id="wx-hum">–</dd></div>
+          <div><dt>Waves (Bay)</dt><dd id="wx-wave">–</dd></div>
+          <div><dt>Sea temp</dt><dd id="wx-sst">–</dd></div>
+          <div><dt>Sun</dt><dd id="wx-sun">–</dd></div>
+        </dl>
+        <div id="wx-hours" class="hours" aria-label="Next 12 hours"></div>
+      </section>
+
+      <section class="block" aria-labelledby="h-tide">
+        <h2 id="h-tide">Tide · Gladstone Dock <span class="meta" id="tide-time"></span></h2>
+        <div class="tide-now">
+          <div class="tide-val"><span id="tide-level">–</span><span class="unit">m CD</span></div>
+          <div id="tide-trend" class="pill">–</div>
+        </div>
+        <svg id="tide-chart" viewBox="0 0 320 90" preserveAspectRatio="none" role="img" aria-label="Tide height over the last 24 hours"></svg>
+        <div class="axis"><span>−24 h</span><span>−12 h</span><span>now</span></div>
+      </section>
+
+      <section class="block" id="trains-block" aria-labelledby="h-trains" hidden>
+        <h2 id="h-trains">Trains <span class="count" id="t-count">0</span></h2>
+        <div id="rail-notice" class="notice" hidden></div>
+        <ul id="t-list" class="list"></ul>
+      </section>
+
+      <section class="block" id="planes-block" aria-labelledby="h-planes" hidden>
+        <h2 id="h-planes">Planes <span class="count" id="p-count">0</span></h2>
+        <div id="plane-notice" class="notice" hidden></div>
+        <ul id="p-list" class="list"></ul>
+        <ul class="legend" id="p-legend" aria-label="Aircraft altitude key"></ul>
+      </section>
+
+      <section class="block" id="buses-block" aria-labelledby="h-buses" hidden>
+        <h2 id="h-buses">Buses <span class="count" id="b-count">0</span></h2>
+        <div class="filters">
+          <input id="b-search" class="search" type="search" placeholder="Route number or destination" autocomplete="off" aria-label="Find a bus by route number or destination">
+        </div>
+        <div id="bus-notice" class="notice" hidden></div>
+        <ul id="b-list" class="list"></ul>
+      </section>
+
+      <section class="block vessels" aria-labelledby="h-vessels">
+        <h2 id="h-vessels">Vessels <span class="count" id="v-count">0</span></h2>
+        <div class="filters" role="group" aria-label="Filter vessels">
+          <input id="v-search" type="search" placeholder="Search name or MMSI" autocomplete="off">
+          <label class="chk"><input id="v-moving" type="checkbox"> Under way only</label>
+        </div>
+        <div id="ais-notice" class="notice" hidden></div>
+        <ul id="v-list"></ul>
+        <ul class="legend" id="legend" aria-label="Vessel type key"></ul>
+      </section>
+
+      <footer class="credits">
+        AIS data from <a href="https://pelyr.com" target="_blank" rel="noopener">Pelyr (pelyr.com)</a>, <a href="https://pelyr.com/pelyr-data-license" target="_blank" rel="noopener">Pelyr Data Licence 2.0</a> ·
+        Weather <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> ·
+        Radar <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a> ·
+        Tide <a href="https://environment.data.gov.uk/flood-monitoring/doc/reference" target="_blank" rel="noopener">Environment Agency</a> (OGL) ·
+        Seamarks <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a> ·
+        Trains <a href="https://raildata.org.uk" target="_blank" rel="noopener">Rail Data Marketplace</a> (Network Rail) ·
+        Buses <a href="https://data.bus-data.dft.gov.uk" target="_blank" rel="noopener">Bus Open Data Service</a> (OGL) ·
+        Aircraft <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) / <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>.
+        Ship data may be incomplete, delayed or inaccurate. Not for navigation, collision avoidance, safety or compliance use, or for tracking individuals.
+      </footer>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

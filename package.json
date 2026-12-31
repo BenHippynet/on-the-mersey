@@ -1,0 +1,15 @@
+{
+  "name": "on-the-mersey",
+  "version": "1.0.0",
+  "description": "Live map of the River Mersey with weather, tides and AIS marine traffic",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4"
+  },
+  "license": "MIT"
+}
